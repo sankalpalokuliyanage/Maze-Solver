@@ -53,18 +53,27 @@ class MazeEnvironment:
 
     def is_solvable(self) -> bool:
         """Breadth-first search checks reachability without moving the robot."""
+        return bool(self.shortest_path())
+
+    def shortest_path(self) -> list[Position]:
+        """Return a shortest route including both endpoints, or [] if blocked."""
         queue = deque([self.start])
-        visited = {self.start}
+        parent = {self.start: None}
         while queue:
             row, col = queue.popleft()
             if (row, col) == self.goal:
-                return True
+                path = []
+                cell = self.goal
+                while cell is not None:
+                    path.append(cell)
+                    cell = parent[cell]
+                return path[::-1]
             for dr, dc in self.MOVES:
                 neighbor = row + dr, col + dc
-                if neighbor not in visited and self.walkable(*neighbor):
-                    visited.add(neighbor)
+                if neighbor not in parent and self.walkable(*neighbor):
+                    parent[neighbor] = (row, col)
                     queue.append(neighbor)
-        return False
+        return []
 
     def reset(self) -> Position:
         self.state = self.start
