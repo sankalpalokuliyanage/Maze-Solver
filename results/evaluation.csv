@@ -1,0 +1,3 @@
+agent,success,steps,bfs_steps,score,collisions
+Q-Learning,1,22,22,79,0
+Dyna-Q,1,22,22,79,0
