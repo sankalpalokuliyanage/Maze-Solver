@@ -52,3 +52,27 @@ class QLearningAgent:
 
     def update(self, state, action, reward, new, done):
         self._backup(state, action, reward, new, done)
+
+
+class DynaQAgent(QLearningAgent):
+    """Remember the most recent outcome for each observed position and move."""
+
+    def __init__(self, seed=None, planning_steps=10, **kwargs):
+        super().__init__(seed=seed, **kwargs)
+        if type(planning_steps) is not int or planning_steps < 0:
+            raise ValueError("Planning steps must be a nonnegative integer.")
+        self.planning_steps = planning_steps
+        self.model = {}
+        self.keys = []
+        # Planning must not consume the stream used for exploration.
+        self.planner = Random(None if seed is None else seed + 1000000)
+
+    def update(self, state, action, reward, new, done):
+        self._backup(state, action, reward, new, done)
+        key = (state, action)
+        if key not in self.model:
+            self.keys.append(key)
+        self.model[key] = (reward, new, done)
+        for _ in range(self.planning_steps):
+            pair = self.planner.choice(self.keys)
+            self._backup(*pair, *self.model[pair])
